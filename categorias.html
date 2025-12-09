@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SM-COMPETITION - Categorias</title>
+    
+    <style>
+        /* Reset básico */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0d2657, #0d2657 100%);
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 80px;
+            position: relative;
+        }
+        
+        /* Container principal */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding-bottom: 100px;
+        }
+        
+        /* Header - barra superior com logo, título e carrinho */
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+        }
+        
+        .logo-small {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.5em;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .logo-small img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .header-title {
+            flex: 1;
+        }
+        
+        .header-title h1 {
+            font-size: 1.4em;
+            color: #333;
+            margin-top: 10px;
+        }
+        
+        .header-title p {
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .header-title p:first-child,
+        .header-title p:nth-child(2) {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        
+        /* Botão do carrinho */
+        .cart-button {
+            background: linear-gradient(135deg, #0ac703 0%, #0ac703 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            position: relative;
+            flex-shrink: 0;
+        }
+        
+        .cart-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(10, 199, 3, 0.4);
+        }
+        
+        /* Badge - número de itens no carrinho */
+        .cart-badge {
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        
+        /* Barra de usuário */
+        .user-bar {
+            background: white;
+            border-radius: 15px;
+            padding: 15px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .user-info {
+            color: #333;
+            font-size: 1.1em;
+        }
+        
+        .user-info strong {
+            color: #0ac703;
+        }
+        
+        .btn-logout {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-logout:hover {
+            background: #cc0000;
+        }
+        
+        /* Grid de categorias */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        /* Card de categoria */
+        .category-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .category-card h3 {
+            color: #03863e;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            border-bottom: 3px solid #191b20;
+            padding-bottom: 10px;
+        }
+        
+        .category-price {
+            font-size: 2em;
+            font-weight: bold;
+            color: #000000;
+            margin: 15px 0;
+        }
+        
+        .category-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+        
+        /* Botão de adicionar ao carrinho */
+        .btn-add-cart {
+            background: linear-gradient(135deg, #30f80d 0%, #30f80d 100%);
+            color: rgb(0, 0, 0);
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+        
+        .btn-add-cart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(48, 248, 13, 0.4);
+        }
+        
+        .btn-add-cart:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-remove-cart {
+            background: #ff4444;
+            color: white;
+        }
+        
+        .btn-remove-cart:hover {
+            background: #cc0000;
+            box-shadow: 0 5px 15px rgba(255, 68, 68, 0.4);
+        }
+        
+        /* Footer fixo com resumo do carrinho */
+        .cart-summary {
+            background: white;
+            border-radius: 15px;
+            padding: 20px 30px;
+            position: fixed;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            max-width: 800px;
+            width: calc(100% - 40px);
+            z-index: 1000;
+        }
+        
+        .cart-summary-info {
+            flex-grow: 1;
+        }
+        
+        .cart-summary-info h3 {
+            color: #333;
+            font-size: 1.2em;
+            margin-bottom: 5px;
+        }
+        
+        .cart-summary-total {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: rgb(63, 102, 219);
+        }
+        
+        /* Carrossel horizontal */
+        .patro-carousel-horizontal {
+            width: 100%;
+            overflow: hidden;
+            background: #0d2657;
+            border-top: 2px solid #0d2657;
+            border-bottom: 2px solid #0d2657;
+            padding: 15px 0;
+            margin-top: 50px;
+            margin-bottom: 80px;
+        }
+        
+        .carousel-track-horizontal {
+            display: flex;
+            gap: 40px;
+            animation: scrollHorizontal 30s linear infinite;
+        }
+        
+        .patro-carousel-horizontal .item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 120px;
+            color: white;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .patro-carousel-horizontal img {
+            height: 80px;
+            width: auto;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            object-fit: contain;
+        }
+        
+        @keyframes scrollHorizontal {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        /* Footer fixo no rodapé */
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            text-align: center;
+            padding: 15px;
+            font-size: 14px;
+            color: #fff;
+            background: rgba(13, 38, 87, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+            z-index: 999;
+        }
+        
+        footer a {
+            color: #56e000;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .header-left {
+                flex-direction: column;
+            }
+            
+            .header-title p:first-child,
+            .header-title p:nth-child(2) {
+                font-size: 20px;
+            }
+            
+            .user-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .categories-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .cart-summary {
+                bottom: 60px;
+                flex-direction: column;
+                padding: 15px;
+            }
+            
+            footer {
+                font-size: 12px;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-left">
+                <div class="logo-small">
+                    <img src="logosm2026.png" alt="Logo" id="logoImg">
+                </div>
+                <div class="header-title">
+                    <p style="color: rgb(0, 8, 255);">SM-COMPETITION 2026</p>
+                    <p style="color: rgb(252, 4, 4);">1ª ETAPA 28/01</p>  
+                    <h1>Categorias Disponíveis</h1>
+                    <p>Escolha suas categorias de competição</p>
+                </div>
+            </div>
+            
+            <!-- Botão do carrinho -->
+            <button class="cart-button" onclick="goToCart()">
+                <span>🛒</span>
+                <span>Carrinho</span>
+                <span class="cart-badge" id="cartBadge">0</span>
+            </button>
+        </div>
+        
+        <!-- BARRA DE USUÁRIO -->
+        <div class="user-bar">
+            <div class="user-info">
+                Olá, <strong id="userName">Usuário</strong>!
+            </div>
+            <button class="btn-logout" onclick="handleLogout()">Sair</button>
+        </div>
+        
+        <!-- GRID DE CATEGORIAS -->
+        <div class="categories-grid" id="categoriesGrid">
+            <!-- Cards serão inseridos aqui via JavaScript -->
+        </div>
+    </div>
+    
+    <!-- RESUMO DO CARRINHO -->
+    <div class="cart-summary" id="cartSummary" style="display: none;">
+        <div class="cart-summary-info">
+            <h3>Total do Carrinho</h3>
+            <div class="cart-summary-total" id="cartTotal">R$ 0,00</div>
+        </div>
+        <button class="btn-add-cart" onclick="goToCart()">
+            Finalizar Compra
+        </button>
+    </div>
+    
+    <!-- CARROSSEL DE PATROCINADORES -->
+    <div class="patro-carousel-horizontal">
+        <div class="carousel-track-horizontal">
+            <!-- 20 patrocinadores -->
+        <div class="item">
+            <img src="patrocinador1.png">
+            <p>Sky Pizza</p>
+        </div>
+
+        <div class="item">
+            <img src="patrocinador2.webp">
+            <p>Paulistânia Cerveja Artezanal</p>
+        </div>
+
+        <div class="item">
+            <img src="patrocinador3.webp">
+            <p>SM Renovadora de Veiculos</p>
+        </div>
+
+        <div class="item">
+            <img src="patro4.jpg">
+            <p>Biscoitos Aldeia da Serra</p>
+        </div>
+
+        <div class="item">
+            <img src="patro5.jpg">
+            <p>Alvorada Pet</p>
+        </div>
+
+        <div class="item">
+            <img src="patro6.jpeg">
+            <p>Luiz do AutoZapp</p>
+        </div>
+
+        <div class="item">
+            <img src="patro7.png">
+            <p>Cantina 1020</p>
+        </div>
+
+        <div class="item">
+            <img src="patro8.png">
+            <p>Requinte 2067 Salão de Beleza</p>
+        </div>
+
+        <div class="item">
+            <img src="patro9.png">
+            <p>Cultura de Minas</p>
+        </div>
+
+        <div class="item">
+            <img src="patro10.png">
+            <p>MRC Música e Produção</p>
+        </div>
+
+         <div class="item">
+            <img src="patro11.png">
+            <p>SKF Películas</p>
+        </div>
+
+        <div class="item">
+            <img src="patro12.gif">
+            <p>Vermelho Salmão Pescados e Frutos do Mar</p>
+        </div>
+
+        <div class="item">
+            <img src="patro13.png">
+            <p>Aboissa</p>
+        </div>
+            
+            <!-- DUPLICAÇÃO PARA LOOP INFINITO -->
+            <div class="item">
+                <img src="patrocinador1.png" alt="Sky Pizza">
+                <p>Sky Pizza</p>
+            </div>
+            <div class="item">
+                <img src="patrocinador2.webp" alt="Paulistania">
+                <p>Paulistania</p>
+            </div>
+            <div class="item">
+                <img src="patrocinador3.webp" alt="SM Renovadora">
+                <p>SM Renovadora de Veiculos</p>
+            </div>
+            
+        </div>
+    </div>
+    
+    <!-- FOOTER -->
+    <footer>
+        Desenvolvido por Luiz do AutoZapp<br>
+        <a href="https://luizdoautozapp.com.br" target="_blank">
+            luizdoautozapp.com.br
+        </a>
+    </footer>
+    
+    <!-- FIREBASE SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth, signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore, doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyD5-GNfTeriGME796tOLIlNJaytVqV0KVk",
+            authDomain: "sm-competition-backend.firebaseapp.com",
+            projectId: "sm-competition-backend",
+            storageBucket: "sm-competition-backend.firebasestorage.app",
+            messagingSenderId: "395016398214",
+            appId: "1:395016398214:web:d4fbffd561122b18f2f807"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        
+        window.auth = auth;
+        window.db = db;
+        window.signOut = signOut;
+        window.doc = doc;
+        window.getDoc = getDoc;
+    </script>
+    
+    <script>
+        const categorias = [
+            {
+                id: 'BATERIA_TREINO',
+                nome: 'BATERIA TREINO-BT',
+                descricao: 'Treino livre - preço único para todos',
+                precoMasculino: 160.00,
+                precoFeminino: 160.00,
+                preco60: 160.00,
+                precoUnico: true
+            },
+            {
+                id: 'SANTIDADE_RACING-MARIO_ROTAMA',
+                nome: 'SANTIDADE RACING-<br>MARIO ROTAMA-SMR',
+                descricao: '',
+                precoMasculino: 230.00,
+                precoFeminino: 200.00,
+                preco60: 150.00,
+                precoUnico: false
+            },
+            {
+                id: 'DEPINTOR_RACING',
+                nome: 'DEPINTOR RACING-DR',
+                descricao: '',
+                precoMasculino: 230.00,
+                precoFeminino: 200.00,
+                preco60: 150.00,
+                precoUnico: false
+            },
+            {
+                id: 'VELOZES_E_FURIOSAS_DEPINTOR',
+                nome: 'VELOZES E FURIOSAS DEPINTOR-VFD',
+                descricao: '',
+                precoMasculino: 230.00,
+                precoFeminino: 200.00,
+                preco60: 150.00,
+                precoUnico: false
+            },
+            {
+                id: 'SÊNIOR_(4O_ANOS)-SUPER_SÊNIOR_(55_ANOS)',
+                nome: 'SÊNIOR (4O ANOS)-<br>SUPER SÊNIOR (55 ANOS)-SS',
+                descricao: '',
+                precoMasculino: 230.00,
+                precoFeminino: 200.00,
+                preco60: 150.00,
+                precoUnico: false
+            },
+            {
+                id: 'ESTREANTES_FEMININO',
+                nome: 'ESTREANTES FEMININO-EF',
+                descricao: '',
+                precoMasculino: 230.00,
+                precoFeminino: 200.00,
+                preco60: 150.00,
+                precoUnico: false
+            },
+            {
+                id: 'SPEED_ANGELS_LIGHT/GRADUADAS',
+                nome: 'SPEED ANGELS<br>LIGHT/GRADUADAS-SLG',
+                descricao: '',
+                precoMasculino: 230.00,
+                precoFeminino: 200.00,
+                preco60: 150.00,
+                precoUnico: false
+            },
+            {
+                id: 'ESTREANTES_MISTO',
+                nome: 'ESTREANTES MISTO-EM',
+                descricao: '',
+                precoMasculino: 230.00,
+                precoFeminino: 200.00,
+                preco60: 150.00,
+                precoUnico: false
+            },
+            {
+                id: 'GRADUADOS',
+                nome: 'GRADUADOS-G',
+                descricao: '',
+                precoMasculino: 230.00,
+                precoFeminino: 200.00,
+                preco60: 150.00,
+                precoUnico: false
+            },
+            {
+                id: 'SPEED_PRO',
+                nome: 'SPEED PRO-SP',
+                descricao: '',
+                precoMasculino: 230.00,
+                precoFeminino: 200.00,
+                preco60: 150.00,
+                precoUnico: false
+            },
+            {
+                id: 'RACING_VINNY',
+                nome: 'RACING VINNY-RV',
+                descricao: '',
+                precoMasculino: 230.00,
+                precoFeminino: 200.00,
+                preco60: 150.00,
+                precoUnico: false
+            },
+            {
+                id: 'NOVATOS_LIGHT',
+                nome: 'NOVATOS LIGHT-NL',
+                descricao: '',
+                precoMasculino: 230.00,
+                precoFeminino: 200.00,
+                preco60: 150.00,
+                precoUnico: false
+            },
+            {
+                id: 'NOVATOS_MISTO',
+                nome: 'NOVATOS MISTO-NM',
+                descricao: '',
+                precoMasculino: 230.00,
+                precoFeminino: 200.00,
+                preco60: 150.00,
+                precoUnico: false
+            },
+            {
+                id: 'MANIACOS_DO_KART',
+                nome: 'MANIACOS DO KART-MDK',
+                descricao: '',
+                precoMasculino: 190.00,
+                precoFeminino: 190.00,
+                preco60: 150.00,
+                precoUnico: false
+            }
+        ];
+        
+        let userData = null;
+        
+        async function checkAuth() {
+            const authToken = localStorage.getItem('authToken');
+            const userId = localStorage.getItem('userId');
+            
+            if (!authToken || !userId) {
+                alert('Você precisa fazer login primeiro.');
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            try {
+                const userDoc = await getDoc(doc(db, 'usuarios', userId));
+                
+                if (userDoc.exists()) {
+                    userData = userDoc.data();
+                    document.getElementById('userName').textContent = userData.nome || 'Usuário';
+                    renderCategories();
+                    updateCartDisplay();
+                } else {
+                    alert('Dados do usuário não encontrados. Faça login novamente.');
+                    handleLogout();
+                }
+            } catch (error) {
+                console.error('Erro ao carregar dados do usuário:', error);
+                alert('Erro ao carregar seus dados. Tente novamente.');
+                handleLogout();
+            }
+        }
+        
+        function getPrecoCategoria(categoria) {
+            if (categoria.precoUnico) {
+                return categoria.precoMasculino;
+            }
+            
+            if (userData && userData.mais60) {
+                return categoria.preco60;
+            }
+            
+            if (userData && userData.sexo === 'Feminino') {
+                return categoria.precoFeminino;
+            }
+            
+            return categoria.precoMasculino;
+        }
+        
+        function renderCategories() {
+            const grid = document.getElementById('categoriesGrid');
+            grid.innerHTML = '';
+            
+            const cart = getCart();
+            
+            categorias.forEach(categoria => {
+                const preco = getPrecoCategoria(categoria);
+                const inCart = cart.some(item => item.id === categoria.id);
+                
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.innerHTML = `
+                    <h3>${categoria.nome}</h3>
+                    <div class="category-price">R$ ${preco.toFixed(2)}</div>
+                    <div class="category-description">${categoria.descricao}</div>
+                    <button 
+                        class="btn-add-cart ${inCart ? 'btn-remove-cart' : ''}" 
+                        onclick="toggleCart('${categoria.id}')"
+                        id="btn-${categoria.id}">
+                        ${inCart ? '✓ Remover do Carrinho' : '+ Adicionar ao Carrinho'}
+                    </button>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+        
+        function getCart() {
+            const cartJson = localStorage.getItem('cart');
+            return cartJson ? JSON.parse(cartJson) : [];
+        }
+        
+        function saveCart(cart) {
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+        
+        function toggleCart(categoryId) {
+            let cart = getCart();
+            const categoria = categorias.find(c => c.id === categoryId);
+            
+            if (!categoria) return;
+            
+            const index = cart.findIndex(item => item.id === categoryId);
+            
+            if (index >= 0) {
+                cart.splice(index, 1);
+            } else {
+                const preco = getPrecoCategoria(categoria);
+                cart.push({
+                    id: categoria.id,
+                    nome: categoria.nome,
+                    preco: preco
+                });
+            }
+            
+            saveCart(cart);
+            updateCartDisplay();
+            renderCategories();
+        }
+        
+        function updateCartDisplay() {
+            const cart = getCart();
+            const badge = document.getElementById('cartBadge');
+            const summary = document.getElementById('cartSummary');
+            const total = document.getElementById('cartTotal');
+            
+            badge.textContent = cart.length;
+            
+            const totalValue = cart.reduce((sum, item) => sum + item.preco, 0);
+            
+            total.textContent = `R$ ${totalValue.toFixed(2)}`;
+            
+            if (cart.length > 0) {
+                summary.style.display = 'flex';
+            } else {
+                summary.style.display = 'none';
+            }
+        }
+        
+        function goToCart() {
+            const cart = getCart();
+            
+            if (cart.length === 0) {
+                alert('Seu carrinho está vazio. Adicione categorias para continuar.');
+                return;
+            }
+            
+            window.location.href = 'carrinho.html';
+        }
+        
+        async function handleLogout() {
+            try {
+                await signOut(auth);
+                
+                localStorage.removeItem('authToken');
+                localStorage.removeItem('userId');
+                localStorage.removeItem('userEmail');
+                localStorage.removeItem('cart');
+                
+                window.location.href = 'index.html';
+            } catch (error) {
+                console.error('Erro ao fazer logout:', error);
+                alert('Erro ao sair. Tente novamente.');
+            }
+        }
+        
+        window.toggleCart = toggleCart;
+        window.goToCart = goToCart;
+        window.handleLogout = handleLogout;
+        
+        window.addEventListener('load', checkAuth);
+        
+        window.addEventListener('load', function() {
+            const logoImg = document.getElementById('logoImg');
+            if (logoImg) {
+                logoImg.onerror = function() {
+                    this.style.display = 'none';
+                    this.parentElement.innerHTML = '<div style="font-size: 1.5em; color: white;">SM</div>';
+                };
+            }
+        });
+    </script>
+</body>
+</html>

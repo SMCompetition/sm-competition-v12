@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SM-COMPETITION - Login e Cadastro</title>
+    
+    <!-- 
+        ═══════════════════════════════════════════════════════════════════
+        ARQUIVO: index.html
+        PROPÓSITO: Página inicial do sistema SM-COMPETITION
+        
+        Esta página é responsável por:
+        1. Exibir formulário de LOGIN (email e senha)
+        2. Exibir formulário de CADASTRO (com todos os dados do usuário)
+        3. Integrar com Firebase Authentication para autenticação
+        4. Permitir login com Google OAuth
+        5. Validar CPF, WhatsApp e Data de Nascimento
+        6. Redirecionar para categorias.html após login bem-sucedido
+        
+        ESTRUTURA:
+        - HTML: formulários e elementos visuais
+        - CSS: estilos inline para toda a página
+        - JavaScript: lógica de autenticação e validação
+        
+        SEGURANÇA:
+        - As credenciais do Firebase (firebaseConfig) devem ser preenchidas
+        - Nunca exponha service account ou chaves privadas neste arquivo
+        - Este arquivo roda no navegador do cliente (público)
+        ═══════════════════════════════════════════════════════════════════
+    -->
+    
+    <style>
+        /* ═══════════════════════════════════════════════════════════════
+           ESTILOS CSS - Comentados por seção
+           ═══════════════════════════════════════════════════════════════ */
+        
+        /* Reset básico - remove margens e define box-sizing para facilitar layout */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        /* Body - define fonte padrão e cor de fundo */
+       body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0d2657 0%, #0d2657 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;     /* ADICIONADO */
+    justify-content: flex-start; /* ADICIONADO */
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 900px;
+    margin: auto; /* CENTRALIZA SEM TRAVAR ALTURA */
+}
+        
+        /* Container principal - centraliza todo o conteúdo */
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        /* Header - cabeçalho com logo e título */
+        .header {
+            background: linear-gradient(135deg, #fc181d 0%, #fc181d 100%);
+            padding: 30px;
+            text-align: center;
+            color: rgb(255, 255, 255);
+        }
+        
+        /* Logo - espaço para a imagem LOGOSM.JPG */
+        .logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+            background: rgb(255, 255, 255);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+        }
+        
+        /* Content - área dos formulários */
+        .content {
+            padding: 40px;
+        }
+        
+        /* Tabs - navegação entre Login e Cadastro */
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #888;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        /* Formulários - estilo dos forms de login e cadastro */
+        .form-container {
+            display: none;
+        }
+        
+        .form-container.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Grupos de formulário - cada campo com label */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        /* Inputs - campos de texto, email, senha, etc */
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #000000;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        /* Grid para campos lado a lado (ex: CPF e WhatsApp) */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        /* Checkbox - campo de "Tenho mais de 60 anos" */
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            cursor: pointer;
+        }
+        
+        /* Botões - principais e secundários */
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #56e000 0%, #56e000 100%);
+            color: rgb(0, 0, 0);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* Botão do Google OAuth */
+        .btn-google {
+            background: white;
+            color: #333;
+            border: 2px solid #e0e0e0;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-google:hover {
+            background: #f8f8f8;
+        }
+        
+        /* Mensagens de erro e sucesso */
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .message.error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+        
+        .message.success {
+            background: #efe;
+            color: #3c3;
+            border: 1px solid #cfc;
+        }
+        
+        .message.show {
+            display: block;
+        }
+        
+        /* Link "Esqueci minha senha" */
+        .forgot-password {
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .forgot-password a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Responsividade - ajustes para mobile */
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.5em;
+            }
+        }
+        /* Roda Pé */
+       .footer {
+    text-align: center;
+    padding: 15px;
+    font-size: 14px;
+    color: #ffffff;
+    margin-top: 20px;
+}
+.footer a {
+    color: #56e000;
+    text-decoration: none;
+    font-weight: bold;
+}
+.footer a:hover {
+    text-decoration: underline;
+}
+/* ===================== CARROSSEL HORIZONTAL ===================== */
+.patro-carousel-horizontal {
+    width: 100%;
+    overflow: hidden;
+    background: #0d2657;
+    border-top: 2px solid #0d2657;
+    border-bottom: 2px solid #0d2657;
+    padding: 15px 0;
+}
+
+.carousel-track-horizontal {
+    display: flex;
+    gap: 40px;
+    animation: scrollHorizontal 20s linear infinite;
+}
+
+.patro-carousel-horizontal .item {
+    display: flex;
+    flex-direction: column;    /* texto embaixo */
+    align-items: center;
+    min-width: 120px;
+    color: white;
+    text-align: center;
+    font-size: 16px;
+}
+
+.patro-carousel-horizontal img {
+    height: 80px;    /* AUMENTADO */
+    width: auto;
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+/* Animação do carrossel horizontal */
+@keyframes scrollHorizontal {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+    </style>
+</head>
+<body>
+    <!-- ═══════════════════════════════════════════════════════════════
+         CONTAINER PRINCIPAL
+         Contém header (logo + título) e área de conteúdo (formulários)
+         ═══════════════════════════════════════════════════════════════ -->
+    <div class="container">
+        <!-- HEADER: Logo e informações do sistema -->
+        <div class="header">
+            <div class="logo">
+                <!-- TODO: Coloque a imagem LOGOSM.JPG na mesma pasta deste arquivo HTML
+                     ou ajuste o caminho src="" abaixo para o local correto -->
+                <img src="logosm2026.png" alt="SM Competition Logo" id="logoImg">
+            </div>
+            <h1>SM-COMPETITION 2026<br>1ª Etapa 28/01</h1>
+            <h2>Inscrições Abertas</h2>
+        </div>
+
+        <!-- CONTEÚDO: Formulários de Login e Cadastro -->
+        <div class="content">
+            <!-- TABS: Navegação entre Login e Cadastro -->
+            <div class="tabs">
+                <!-- Tab de Login - ao clicar, exibe o formulário de login -->
+                <button class="tab active" onclick="switchTab('login')">Entrar</button>
+                <!-- Tab de Cadastro - ao clicar, exibe o formulário de cadastro -->
+                <button class="tab" onclick="switchTab('register')">Cadastrar</button>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════
+                 FORMULÁRIO DE LOGIN
+                 Permite que usuários já cadastrados façam login com email/senha
+                 ou com conta do Google
+                 ═══════════════════════════════════════════════════════════ -->
+            <div id="loginForm" class="form-container active">
+                <!-- Mensagem de erro/sucesso para o login -->
+                <div id="loginMessage" class="message"></div>
+                
+                <form onsubmit="handleLogin(event)">
+                    <!-- Campo de Email -->
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" required 
+                               placeholder="seu@email.com">
+                    </div>
+                    
+                    <!-- Campo de Senha -->
+                    <div class="form-group">
+                        <label for="loginPassword">Senha</label>
+                        <input type="password" id="loginPassword" required 
+                               placeholder="Sua senha">
+                    </div>
+                    
+                    <!-- Botão de Login -->
+                    <button type="submit" class="btn btn-primary" id="loginBtn">
+                        Entrar
+                    </button>
+                </form>
+                
+                <!-- Link para recuperação de senha -->
+                <div class="forgot-password">
+                    <a href="#" onclick="handleForgotPassword()">Esqueci minha senha</a>
+                </div>
+                
+                <!-- Separador visual -->
+                <div style="text-align: center; margin: 20px 0; color: #888;">
+                    ─── ou ───
+                </div>
+                
+                <!-- Botão de Login com Google OAuth -->
+                <button onclick="handleGoogleLogin()" class="btn btn-google">
+                    <svg width="20" height="20" viewBox="0 0 20 20">
+                        <path fill="#4285F4" d="M19.6 10.2c0-.7-.1-1.4-.2-2H10v3.8h5.4c-.2 1.2-1 2.2-2 2.9v2.5h3.2c1.9-1.7 3-4.3 3-7.2z"/>
+                        <path fill="#34A853" d="M10 20c2.7 0 4.9-.9 6.6-2.4l-3.2-2.5c-.9.6-2 .9-3.3.9-2.6 0-4.7-1.7-5.5-4.1H1.3v2.6C3 17.8 6.2 20 10 20z"/>
+                        <path fill="#FBBC04" d="M4.5 12c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V5.4H1.3C.5 7 0 8.4 0 10s.5 3 1.3 4.6l3.2-2.6z"/>
+                        <path fill="#EA4335" d="M10 3.9c1.4 0 2.7.5 3.7 1.4l2.8-2.8C14.9.9 12.7 0 10 0 6.2 0 3 2.2 1.3 5.4l3.2 2.6C5.3 5.6 7.4 3.9 10 3.9z"/>
+                    </svg>
+                    Entrar com Google
+                </button>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════
+                 FORMULÁRIO DE CADASTRO
+                 Coleta todos os dados do usuário para criar uma nova conta
+                 Campos obrigatórios:
+                 - Nome completo
+                 - CPF (validado por algoritmo)
+                 - WhatsApp (formato DDD + número)
+                 - Data de nascimento (para cálculo de idade)
+                 - Sexo (usado para precificação de categorias)
+                 - Email e Senha (para autenticação Firebase)
+                 ═══════════════════════════════════════════════════════════ -->
+            <div id="registerForm" class="form-container">
+                <!-- Mensagem de erro/sucesso para o cadastro -->
+                <div id="registerMessage" class="message"></div>
+                
+                <form onsubmit="handleRegister(event)">
+                    <!-- Nome Completo -->
+                    <div class="form-group">
+                        <label for="registerName">Nome Completo *</label>
+                        <input type="text" id="registerName" required 
+                               placeholder="José Pafunso">
+                    </div>
+                    
+                    <!-- Grid: CPF e WhatsApp lado a lado -->
+                    <div class="form-row">
+                        <!-- CPF - será validado por algoritmo de dígitos verificadores -->
+                        <div class="form-group">
+                            <label for="registerCPF">CPF Somente Numeros*</label>
+                            <input type="text" id="registerCPF" required 
+                                   placeholder="000.000.000-00"
+                                   maxlength="14"
+                                   oninput="formatCPF(this)">
+                        </div>
+                        
+                        <!-- WhatsApp - formato (DDD) + número, apenas números -->
+                        <div class="form-group">
+                            <label for="registerWhatsApp">WhatsApp Somente Numeros*</label>
+                            <input type="tel" id="registerWhatsApp" required 
+                                   placeholder="(11) 99999-9999"
+                                   maxlength="15"
+                                   oninput="formatWhatsApp(this)">
+                        </div>
+                    </div>
+                    
+                    <!-- Grid: Data de Nascimento e Sexo -->
+                    <div class="form-row">
+                        <!-- Data de Nascimento - usado para calcular idade e aplicar desconto 60+ -->
+                        <div class="form-group">
+                            <label for="registerBirth">Data de Nascimento *</label>
+                            <input type="date" id="registerBirth" required>
+                        </div>
+                        
+                        <!-- Sexo - usado para determinar preço das categorias -->
+                        <div class="form-group">
+                            <label for="registerSex">Sexo *</label>
+                            <select id="registerSex" required>
+                                <option value="">Selecione</option>
+                                <option value="Masculino">Masculino</option>
+                                <option value="Feminino">Feminino</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Checkbox: Tenho mais de 60 anos
+                         IMPORTANTE: Se marcado, este campo tem prioridade sobre o preço
+                         calculado por sexo. O sistema aplicará o preço da categoria "60+" -->
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="registerOver60">
+                            <label for="registerOver60">Tenho mais de 60 anos</label>
+                        </div>
+                    </div>
+                    
+                    <!-- Email - será usado para login no Firebase Authentication -->
+                    <div class="form-group">
+                        <label for="registerEmail">Email *</label>
+                        <input type="email" id="registerEmail" required 
+                               placeholder="seu@email.com">
+                    </div>
+                    
+                    <!-- Senha - mínimo 6 caracteres exigido pelo Firebase -->
+                    <div class="form-group">
+                        <label for="registerPassword">Senha *</label>
+                        <input type="password" id="registerPassword" required 
+                               minlength="6"
+                               placeholder="Mínimo 6 caracteres">
+                    </div>
+                    
+                    <!-- Confirmação de Senha - deve ser igual à senha acima -->
+                    <div class="form-group">
+                        <label for="registerPasswordConfirm">Confirmar Senha *</label>
+                        <input type="password" id="registerPasswordConfirm" required 
+                               minlength="6"
+                               placeholder="Digite a senha novamente">
+                    </div>
+                    
+                    <!-- Botão de Cadastro -->
+                    <button type="submit" class="btn btn-primary" id="registerBtn">
+                        Criar Conta
+                    </button>
+                </form>
+                
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         FIREBASE SDK
+         Bibliotecas do Firebase para autenticação
+         Versão 9+ (modular) carregada via CDN
+         ═══════════════════════════════════════════════════════════════ -->
+    <script type="module">
+        // Importa os módulos necessários do Firebase
+        // initializeApp: inicializa a conexão com o projeto Firebase
+        // getAuth: obtém a instância de autenticação
+        // signInWithEmailAndPassword: login com email/senha
+        // createUserWithEmailAndPassword: cria nova conta
+        // signInWithPopup: login com provedor OAuth (Google)
+        // GoogleAuthProvider: provedor do Google
+        // sendPasswordResetEmail: envia email de recuperação de senha
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { 
+            getAuth, 
+            signInWithEmailAndPassword, 
+            createUserWithEmailAndPassword,
+            signInWithPopup,
+            GoogleAuthProvider,
+            sendPasswordResetEmail
+        } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            getDoc
+        } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        /* ═══════════════════════════════════════════════════════════════
+           CONFIGURAÇÃO DO FIREBASE
+           
+           TODO: SUBSTITUIR ESTE OBJETO COM AS CONFIGURAÇÕES DO SEU PROJETO
+           
+           COMO OBTER ESTAS INFORMAÇÕES:
+           1. Acesse https://console.firebase.google.com
+           2. Selecione seu projeto (ou crie um novo)
+           3. Clique no ícone de engrenagem > Configurações do projeto
+           4. Role até "Seus aplicativos" e clique em "Web" (ícone </>)
+           5. Copie o objeto firebaseConfig que aparece
+           6. Cole abaixo substituindo os valores de exemplo
+           
+           CAMPOS IMPORTANTES:
+           - apiKey: chave pública da API (pode ser exposta no cliente)
+           - authDomain: domínio de autenticação
+           - projectId: ID do seu projeto Firebase
+           - storageBucket: bucket de armazenamento
+           - messagingSenderId: ID do remetente de mensagens
+           - appId: ID do aplicativo
+           
+           SEGURANÇA:
+           - Esta configuração pode ser pública (fica no código do cliente)
+           - A segurança real vem das regras do Firestore e Auth
+           - NUNCA coloque service account ou chaves privadas aqui
+           ═══════════════════════════════════════════════════════════════ */
+        const firebaseConfig = {
+  apiKey: "AIzaSyD5-GNfTeriGME796tOLIlNJaytVqV0KVk",
+  authDomain: "sm-competition-backend.firebaseapp.com",
+  projectId: "sm-competition-backend",
+  storageBucket: "sm-competition-backend.firebasestorage.app",
+  messagingSenderId: "395016398214",
+  appId: "1:395016398214:web:d4fbffd561122b18f2f807"
+};
+
+        // Inicializa o Firebase com a configuração acima
+        const app = initializeApp(firebaseConfig);
+        
+        // Obtém a instância de autenticação
+        const auth = getAuth(app);
+        
+        // Obtém a instância do Firestore (banco de dados)
+        const db = getFirestore(app);
+        
+        // Provedor do Google para OAuth
+        const googleProvider = new GoogleAuthProvider();
+
+        // Exporta para o escopo global para uso em funções onclick
+        window.auth = auth;
+        window.db = db;
+        window.googleProvider = googleProvider;
+        window.signInWithEmailAndPassword = signInWithEmailAndPassword;
+        window.createUserWithEmailAndPassword = createUserWithEmailAndPassword;
+        window.signInWithPopup = signInWithPopup;
+        window.sendPasswordResetEmail = sendPasswordResetEmail;
+        window.doc = doc;
+        window.setDoc = setDoc;
+        window.getDoc = getDoc;
+    </script>
+
+    <script>
+        /* ═══════════════════════════════════════════════════════════════
+           FUNÇÕES JAVASCRIPT - Lógica do sistema
+           Todas as funções estão comentadas explicando o que fazem
+           ═══════════════════════════════════════════════════════════════ */
+
+        /**
+         * switchTab - Alterna entre as abas de Login e Cadastro
+         * @param {string} tab - 'login' ou 'register'
+         * 
+         * Esta função:
+         * 1. Remove a classe 'active' de todas as abas e formulários
+         * 2. Adiciona 'active' na aba e formulário selecionados
+         * 3. Limpa mensagens de erro anteriores
+         */
+        function switchTab(tab) {
+            // Remove 'active' de todos os elementos
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.form-container').forEach(f => f.classList.remove('active'));
+            
+            // Adiciona 'active' nos elementos corretos
+            if (tab === 'login') {
+                document.querySelector('.tab:first-child').classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.querySelector('.tab:last-child').classList.add('active');
+                document.getElementById('registerForm').classList.add('active');
+            }
+            
+            // Limpa mensagens
+            hideMessage('loginMessage');
+            hideMessage('registerMessage');
+        }
+
+        /**
+         * showMessage - Exibe mensagem de erro ou sucesso
+         * @param {string} elementId - ID do elemento de mensagem
+         * @param {string} message - Texto da mensagem
+         * @param {string} type - 'error' ou 'success'
+         */
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `message ${type} show`;
+        }
+
+        /**
+         * hideMessage - Esconde mensagem
+         * @param {string} elementId - ID do elemento de mensagem
+         */
+        function hideMessage(elementId) {
+            const element = document.getElementById(elementId);
+            element.className = 'message';
+        }
+
+        /**
+         * formatCPF - Formata o CPF enquanto o usuário digita
+         * Aplica máscara: 000.000.000-00
+         * @param {HTMLInputElement} input - Campo de input do CPF
+         */
+        function formatCPF(input) {
+            // Remove tudo que não é número
+            let value = input.value.replace(/\D/g, '');
+            
+            // Aplica a máscara progressivamente
+            if (value.length > 3) value = value.slice(0, 3) + '.' + value.slice(3);
+            if (value.length > 7) value = value.slice(0, 7) + '.' + value.slice(7);
+            if (value.length > 11) value = value.slice(0, 11) + '-' + value.slice(11, 13);
+            
+            input.value = value;
+        }
+
+        /**
+         * formatWhatsApp - Formata o WhatsApp enquanto o usuário digita
+         * Aplica máscara: (00) 00000-0000 ou (00) 0000-0000
+         * @param {HTMLInputElement} input - Campo de input do WhatsApp
+         */
+        function formatWhatsApp(input) {
+            // Remove tudo que não é número
+            let value = input.value.replace(/\D/g, '');
+            
+            // Aplica a máscara
+            if (value.length > 0) value = '(' + value;
+            if (value.length > 3) value = value.slice(0, 3) + ') ' + value.slice(3);
+            if (value.length > 10) value = value.slice(0, 10) + '-' + value.slice(10, 14);
+            else if (value.length > 9) value = value.slice(0, 9) + '-' + value.slice(9, 13);
+            
+            input.value = value;
+        }
+
+        /**
+         * validateCPF - Valida CPF usando algoritmo de dígitos verificadores
+         * @param {string} cpf - CPF a ser validado (com ou sem máscara)
+         * @returns {boolean} - true se válido, false se inválido
+         * 
+         * ALGORITMO:
+         * 1. Remove caracteres não numéricos
+         * 2. Verifica se tem 11 dígitos
+         * 3. Verifica se não são todos iguais (ex: 111.111.111-11)
+         * 4. Calcula primeiro dígito verificador
+         * 5. Calcula segundo dígito verificador
+         * 6. Compara com os dígitos informados
+         */
+        function validateCPF(cpf) {
+            // Remove pontos e traços
+            cpf = cpf.replace(/\D/g, '');
+            
+            // Verifica se tem 11 dígitos
+            if (cpf.length !== 11) return false;
+            
+            // Verifica se todos os dígitos são iguais (CPF inválido)
+            if (/^(\d)\1+$/.test(cpf)) return false;
+            
+            // Validação do primeiro dígito verificador
+            let soma = 0;
+            for (let i = 0; i < 9; i++) {
+                soma += parseInt(cpf.charAt(i)) * (10 - i);
+            }
+            let resto = (soma * 10) % 11;
+            if (resto === 10 || resto === 11) resto = 0;
+            if (resto !== parseInt(cpf.charAt(9))) return false;
+            
+            // Validação do segundo dígito verificador
+            soma = 0;
+            for (let i = 0; i < 10; i++) {
+                soma += parseInt(cpf.charAt(i)) * (11 - i);
+            }
+            resto = (soma * 10) % 11;
+            if (resto === 10 || resto === 11) resto = 0;
+            if (resto !== parseInt(cpf.charAt(10))) return false;
+            
+            return true;
+        }
+
+        /**
+         * validateWhatsApp - Valida formato do WhatsApp
+         * @param {string} whatsapp - WhatsApp a ser validado
+         * @returns {boolean} - true se válido, false se inválido
+         * 
+         * REGRAS:
+         * - Deve ter 10 ou 11 dígitos (DDD + número)
+         * - DDD deve ser válido (11 a 99)
+         * - Número com 9 dígitos deve começar com 9
+         */
+        function validateWhatsApp(whatsapp) {
+            // Remove caracteres não numéricos
+            const numbers = whatsapp.replace(/\D/g, '');
+            
+            // Deve ter 10 ou 11 dígitos
+            if (numbers.length < 10 || numbers.length > 11) return false;
+            
+            // DDD deve estar entre 11 e 99
+            const ddd = parseInt(numbers.slice(0, 2));
+            if (ddd < 11 || ddd > 99) return false;
+            
+            // Se tem 11 dígitos, o terceiro deve ser 9 (celular)
+            if (numbers.length === 11 && numbers.charAt(2) !== '9') return false;
+            
+            return true;
+        }
+
+        /**
+         * handleLogin - Processa o login com email e senha
+         * @param {Event} event - Evento do formulário
+         * 
+         * FLUXO:
+         * 1. Previne envio padrão do formulário
+         * 2. Obtém email e senha dos campos
+         * 3. Desabilita botão para evitar múltiplos cliques
+         * 4. Chama Firebase signInWithEmailAndPassword
+         * 5. Se sucesso, salva token no localStorage e redireciona
+         * 6. Se erro, exibe mensagem apropriada
+         */
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginBtn');
+            
+            // Desabilita botão durante o processamento
+            btn.disabled = true;
+            btn.textContent = 'Entrando...';
+            
+            try {
+                // Tenta fazer login no Firebase
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+                
+                // Obtém o token de autenticação (usado em requisições ao backend)
+                const token = await user.getIdToken();
+                
+                // Salva o token no localStorage (para uso em outras páginas)
+                localStorage.setItem('authToken', token);
+                localStorage.setItem('userId', user.uid);
+                localStorage.setItem('userEmail', user.email);
+                
+                // Sucesso! Redireciona para a página de categorias
+                showMessage('loginMessage', 'Login realizado com sucesso!', 'success');
+                setTimeout(() => {
+                    window.location.href = 'categorias.html';
+                }, 1000);
+                
+            } catch (error) {
+                // Trata erros de login
+                let errorMessage = 'Erro ao fazer login. ';
+                
+                switch (error.code) {
+                    case 'auth/user-not-found':
+                        errorMessage += 'Usuário não encontrado.';
+                        break;
+                    case 'auth/wrong-password':
+                        errorMessage += 'Senha incorreta.';
+                        break;
+                    case 'auth/invalid-email':
+                        errorMessage += 'Email inválido.';
+                        break;
+                    case 'auth/user-disabled':
+                        errorMessage += 'Usuário desabilitado.';
+                        break;
+                    default:
+                        errorMessage += error.message;
+                }
+                
+                showMessage('loginMessage', errorMessage, 'error');
+                
+                // Reabilita botão
+                btn.disabled = false;
+                btn.textContent = 'Entrar';
+            }
+        }
+
+        /**
+         * handleRegister - Processa o cadastro de novo usuário
+         * @param {Event} event - Evento do formulário
+         * 
+         * FLUXO:
+         * 1. Previne envio padrão do formulário
+         * 2. Coleta todos os dados do formulário
+         * 3. Valida CPF, WhatsApp e confirmação de senha
+         * 4. Cria conta no Firebase Authentication
+         * 5. Salva dados adicionais no Firestore
+         * 6. Redireciona para categorias.html
+         * 
+         * VALIDAÇÕES:
+         * - CPF deve ser válido (algoritmo de dígitos verificadores)
+         * - WhatsApp deve ter formato correto (DDD + número)
+         * - Senhas devem coincidir
+         * - Todos os campos obrigatórios devem estar preenchidos
+         */
+        async function handleRegister(event) {
+            event.preventDefault();
+            
+            // Coleta dados do formulário
+            const name = document.getElementById('registerName').value.trim();
+            const cpf = document.getElementById('registerCPF').value;
+            const whatsapp = document.getElementById('registerWhatsApp').value;
+            const birth = document.getElementById('registerBirth').value;
+            const sex = document.getElementById('registerSex').value;
+            const over60 = document.getElementById('registerOver60').checked;
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const passwordConfirm = document.getElementById('registerPasswordConfirm').value;
+            
+            const btn = document.getElementById('registerBtn');
+            
+            // Validação: Senhas devem coincidir
+            if (password !== passwordConfirm) {
+                showMessage('registerMessage', 'As senhas não coincidem.', 'error');
+                return;
+            }
+            
+            // Validação: CPF deve ser válido
+            if (!validateCPF(cpf)) {
+                showMessage('registerMessage', 'CPF inválido. Verifique e tente novamente.', 'error');
+                return;
+            }
+            
+            // Validação: WhatsApp deve ser válido
+            if (!validateWhatsApp(whatsapp)) {
+                showMessage('registerMessage', 'WhatsApp inválido. Use o formato (DDD) + número.', 'error');
+                return;
+            }
+            
+            // Desabilita botão durante o processamento
+            btn.disabled = true;
+            btn.textContent = 'Criando conta...';
+            
+            try {
+                // Cria conta no Firebase Authentication
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+                
+                // Prepara dados para salvar no Firestore
+                // IMPORTANTE: Estes dados serão usados posteriormente para:
+                // 1. Identificar o usuário nas inscrições
+                // 2. Calcular preços de categorias (sexo e idade)
+                // 3. Enviar informações para o Google Sheets via backend
+                const userData = {
+                    uid: user.uid,
+                    nome: name,
+                    cpf: cpf.replace(/\D/g, ''), // Salva só números
+                    whatsapp: whatsapp.replace(/\D/g, ''), // Salva só números
+                    nascimento: birth,
+                    sexo: sex,
+                    mais60: over60,
+                    email: email,
+                    dataCadastro: new Date().toISOString()
+                };
+                
+                // Salva dados no Firestore na coleção 'usuarios'
+                // Caminho: usuarios/{uid}
+                await setDoc(doc(db, 'usuarios', user.uid), userData);
+                
+                // Obtém token de autenticação
+                const token = await user.getIdToken();
+                
+                // Salva no localStorage
+                localStorage.setItem('authToken', token);
+                localStorage.setItem('userId', user.uid);
+                localStorage.setItem('userEmail', user.email);
+                
+                // Sucesso! Redireciona
+                showMessage('registerMessage', 'Conta criada com sucesso!', 'success');
+                setTimeout(() => {
+                    window.location.href = 'categorias.html';
+                }, 1000);
+                
+            } catch (error) {
+                // Trata erros de cadastro
+                let errorMessage = 'Erro ao criar conta. ';
+                
+                switch (error.code) {
+                    case 'auth/email-already-in-use':
+                        errorMessage += 'Este email já está cadastrado.';
+                        break;
+                    case 'auth/invalid-email':
+                        errorMessage += 'Email inválido.';
+                        break;
+                    case 'auth/weak-password':
+                        errorMessage += 'Senha muito fraca. Use pelo menos 6 caracteres.';
+                        break;
+                    default:
+                        errorMessage += error.message;
+                }
+                
+                showMessage('registerMessage', errorMessage, 'error');
+                
+                // Reabilita botão
+                btn.disabled = false;
+                btn.textContent = 'Criar Conta';
+            }
+        }
+
+        /**
+         * handleGoogleLogin - Login com conta do Google (OAuth)
+         * 
+         * FLUXO:
+         * 1. Abre popup do Google para seleção de conta
+         * 2. Usuário autoriza o app
+         * 3. Firebase retorna credenciais
+         * 4. Verifica se usuário já tem dados cadastrados no Firestore
+         * 5. Se sim, faz login direto
+         * 6. Se não, redireciona para completar cadastro
+         */
+        async function handleGoogleLogin() {
+            try {
+                // Abre popup do Google
+                const result = await signInWithPopup(auth, googleProvider);
+                const user = result.user;
+                
+                // Verifica se usuário já tem dados no Firestore
+                const userDoc = await getDoc(doc(db, 'usuarios', user.uid));
+                
+                if (userDoc.exists()) {
+                    // Usuário já cadastrado - faz login
+                    const token = await user.getIdToken();
+                    localStorage.setItem('authToken', token);
+                    localStorage.setItem('userId', user.uid);
+                    localStorage.setItem('userEmail', user.email);
+                    
+                    window.location.href = 'categorias.html';
+                } else {
+                    // Usuário novo - precisa completar cadastro
+                    // Salva dados básicos do Google e pede para completar
+                    alert('Bem-vindo! Por favor, complete seu cadastro com CPF, WhatsApp e demais informações.');
+                    
+                    // Preenche campos que já temos do Google
+                    document.getElementById('registerName').value = user.displayName || '';
+                    document.getElementById('registerEmail').value = user.email;
+                    document.getElementById('registerEmail').disabled = true; // Email não pode mudar
+                    
+                    // Muda para aba de cadastro
+                    switchTab('register');
+                }
+                
+            } catch (error) {
+                let errorMessage = 'Erro ao fazer login com Google. ';
+                
+                if (error.code === 'auth/popup-closed-by-user') {
+                    errorMessage += 'Popup fechado. Tente novamente.';
+                } else {
+                    errorMessage += error.message;
+                }
+                
+                showMessage('loginMessage', errorMessage, 'error');
+            }
+        }
+
+        /**
+         * handleGoogleRegister - Cadastro com conta do Google (OAuth)
+         * Similar ao handleGoogleLogin, mas direcionado para novos usuários
+         */
+        async function handleGoogleRegister() {
+            // A lógica é a mesma do login com Google
+            // O Firebase cria a conta automaticamente se não existir
+            await handleGoogleLogin();
+        }
+
+        /**
+         * handleForgotPassword - Envia email de recuperação de senha
+         * 
+         * FLUXO:
+         * 1. Pede email ao usuário via prompt
+         * 2. Valida se email foi fornecido
+         * 3. Chama Firebase sendPasswordResetEmail
+         * 4. Firebase envia email com link para redefinir senha
+         * 5. Exibe mensagem de sucesso
+         */
+        async function handleForgotPassword() {
+            const email = prompt('Digite seu email para recuperação de senha:');
+            
+            if (!email) {
+                return; // Usuário cancelou
+            }
+            
+            try {
+                // Envia email de recuperação
+                await sendPasswordResetEmail(auth, email);
+                
+                showMessage('loginMessage', 
+                    'Email de recuperação enviado! Verifique sua caixa de entrada.', 
+                    'success');
+                    
+            } catch (error) {
+                let errorMessage = 'Erro ao enviar email de recuperação. ';
+                
+                switch (error.code) {
+                    case 'auth/user-not-found':
+                        errorMessage += 'Email não encontrado.';
+                        break;
+                    case 'auth/invalid-email':
+                        errorMessage += 'Email inválido.';
+                        break;
+                    default:
+                        errorMessage += error.message;
+                }
+                
+                showMessage('loginMessage', errorMessage, 'error');
+            }
+        }
+
+        // Verifica se já existe logo, senão mostra placeholder
+        window.addEventListener('load', function() {
+            const logoImg = document.getElementById('logoImg');
+            logoImg.onerror = function() {
+                // Se falhar ao carregar, mostra texto
+                this.style.display = 'none';
+                this.parentElement.innerHTML = '<div style="font-size: 2em; color: #667eea;">SM</div>';
+            };
+        });
+    </script>
+   <!-- ===================== CARROSSEL DE PATROCINADORES (HORIZONTAL) ===================== -->
+<div class="patro-carousel-horizontal">
+    <div class="carousel-track-horizontal">
+
+        <!-- 20 patrocinadores -->
+        <div class="item">
+            <img src="patrocinador1.png">
+            <p>Sky Pizza</p>
+        </div>
+
+        <div class="item">
+            <img src="patrocinador2.webp">
+            <p>Paulistânia Cerveja Artezanal</p>
+        </div>
+
+        <div class="item">
+            <img src="patrocinador3.webp">
+            <p>SM Renovadora de Veiculos</p>
+        </div>
+
+        <div class="item">
+            <img src="patro4.jpg">
+            <p>Biscoitos Aldeia da Serra</p>
+        </div>
+
+        <div class="item">
+            <img src="patro5.jpg">
+            <p>Alvorada Pet</p>
+        </div>
+
+        <div class="item">
+            <img src="patro6.jpeg">
+            <p>Luiz do AutoZapp</p>
+        </div>
+
+        <div class="item">
+            <img src="patro7.png">
+            <p>Cantina 1020</p>
+        </div>
+
+        <div class="item">
+            <img src="patro8.png">
+            <p>Requinte 2067 Salão de Beleza</p>
+        </div>
+
+        <div class="item">
+            <img src="patro9.png">
+            <p>Cultura de Minas</p>
+        </div>
+
+        <div class="item">
+            <img src="patro10.png">
+            <p>MRC Música e Produção</p>
+        </div>
+
+         <div class="item">
+            <img src="patro11.png">
+            <p>SKF Películas</p>
+        </div>
+
+        <div class="item">
+            <img src="patro12.gif">
+            <p>Vermelho Salmão Pescados e Frutos do Mar</p>
+        </div>
+
+        <div class="item">
+            <img src="patro13.png">
+            <p>Aboissa</p>
+        </div>
+
+        <!-- DUPLICAÇÃO PARA LOOP INFINITO -->
+        <div class="item">
+            <img src="patrocinador1.png">
+            <p>Sky Pizza</p>
+        </div>
+
+        <div class="item">
+            <img src="patrocinador2.webp">
+            <p>Paulistania</p>
+        </div>
+
+        <div class="item">
+            <img src="patrocinador3.webp">
+            <p>SM Renovadora de Veiculos</p>
+        </div>
+
+    </div>
+</div>
+
+
+    <footer style="text-align:center; padding:15px; font-size:14px; color:#fff;">
+    Desenvolvido por Luiz do AutoZapp<br>
+    <a href="https://luizdoautozapp.com.br" target="_blank" 
+       style="color:#56e000; text-decoration:none; font-weight:bold;">
+        luizdoautozapp.com.br
+    </a>
+</footer>
+</body>
+</html>

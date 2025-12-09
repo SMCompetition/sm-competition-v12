@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SM-COMPETITION - Carrinho</title>
+    
+    <!-- SDK do Mercado Pago -->
+    <script src="https://sdk.mercadopago.com/js/v2"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0d2657 0%, #0d2657 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 1.8em;
+        }
+        
+        .btn-back {
+            background: linear-gradient(135deg, #0d2657 0%, #0d2657 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .cart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .empty-cart {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .empty-cart h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+        
+        .cart-items {
+            margin-bottom: 30px;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border: 2px solid #f0f0f0;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+        
+        .cart-item:hover {
+            border-color: #667eea;
+            background: #f9f9ff;
+        }
+        
+        .item-info h3 {
+            color: #333;
+            font-size: 1.3em;
+            margin-bottom: 5px;
+        }
+        
+        .item-price {
+            color: #68b322;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .btn-remove {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-remove:hover {
+            background: #cc0000;
+        }
+        
+        /* Seção de cupom */
+        .coupon-section {
+            background: #f9f9ff;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .coupon-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .coupon-input-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .coupon-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+        
+        .coupon-input:focus {
+            outline: none;
+            border-color: #0828b7;
+        }
+        
+        .btn-apply-coupon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .btn-apply-coupon:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-apply-coupon:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .coupon-message {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 500;
+            display: none;
+        }
+        
+        .coupon-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .coupon-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .coupon-applied {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #d4edda;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .coupon-applied-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .coupon-badge {
+            background: #28a745;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .btn-remove-coupon {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+        
+        .btn-remove-coupon:hover {
+            background: #c82333;
+        }
+        
+        .cart-summary {
+            border-top: 3px solid #1e3cc0;
+            padding-top: 20px;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        
+        .summary-row.discount {
+            color: #28a745;
+            font-weight: 600;
+        }
+        
+        .summary-row.total {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .original-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 0.9em;
+        }
+        
+        .btn-checkout {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        
+        .btn-checkout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(40, 167, 69, 0.4);
+        }
+        
+        .btn-checkout:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .modal-header .success-icon {
+            font-size: 4em;
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h2 {
+            color: #333;
+            font-size: 2em;
+        }
+        
+        .receipt-info {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .receipt-row:last-child {
+            border-bottom: none;
+        }
+        
+        .receipt-row strong {
+            color: #333;
+        }
+        
+        .receipt-categories {
+            margin: 20px 0;
+        }
+        
+        .receipt-categories h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .receipt-categories ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .receipt-categories li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .btn-close-modal {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #0d2657 0%, #0d2657 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-close-modal:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .error-message {
+            background: #fee;
+            color: #c33;
+            border: 2px solid #fcc;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .cart-item {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .coupon-input-group {
+                flex-direction: column;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛒 Meu Carrinho</h1>
+            <button class="btn-back" onclick="goBack()">
+                ← Voltar para Categorias
+            </button>
+        </div>
+        
+        <div class="error-message" id="errorMessage"></div>
+        
+        <div class="cart-container">
+            <div id="cartContent"></div>
+        </div>
+    </div>
+    
+    <div class="modal" id="receiptModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="success-icon">✓</div>
+                <h2>Inscrição Realizada!</h2>
+                <p>Sua inscrição foi registrada com sucesso</p>
+            </div>
+            
+            <div class="receipt-info" id="receiptInfo"></div>
+            
+            <button class="btn-close-modal" onclick="closeReceipt()">
+                Fechar
+            </button>
+        </div>
+    </div>
+    
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { 
+            getFirestore, 
+            doc, 
+            getDoc, 
+            setDoc,
+            collection,
+            addDoc
+        } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyD5-GNfTeriGME796tOLIlNJaytVqV0KVk",
+            authDomain: "sm-competition-backend.firebaseapp.com",
+            projectId: "sm-competition-backend",
+            storageBucket: "sm-competition-backend.firebasestorage.app",
+            messagingSenderId: "395016398214",
+            appId: "1:395016398214:web:d4fbffd561122b18f2f807"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        
+        window.auth = auth;
+        window.db = db;
+        window.doc = doc;
+        window.getDoc = getDoc;
+        window.setDoc = setDoc;
+        window.collection = collection;
+        window.addDoc = addDoc;
+    </script>
+    
+    <script>
+        let mp; // Variável global para o Mercado Pago
+        const BACKEND_URL = 'http://localhost:3000'; // Será atualizado no deploy
+
+        function initializeMercadoPago() {
+            // Inicializa o SDK do Mercado Pago com a chave pública
+            // A chave pública deve ser obtida do backend ou de uma variável de ambiente
+            // Em um cenário real, o backend deve fornecer a chave pública
+            mp = new MercadoPago('SEU_PUBLIC_KEY_MERCADO_PAGO', {
+                locale: 'pt-BR'
+            });
+        }
+
+        function checkPaymentStatus() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const status = urlParams.get('status');
+            const preferenceId = urlParams.get('preference_id');
+            
+            if (status === 'approved' && preferenceId) {
+                // Pagamento aprovado! Agora registra no Google Sheets
+                registerInGoogleSheets(preferenceId);
+            } else if (status === 'pending') {
+                showError('Pagamento pendente. Assim que for aprovado, sua inscrição será confirmada.');
+            } else if (status === 'failure') {
+                showError('Pagamento falhou. Tente novamente ou use outro método.');
+            }
+        }
+
+        async function registerInGoogleSheets(preferenceId) {
+            const user = JSON.parse(localStorage.getItem('user'));
+            const token = localStorage.getItem('token');
+            const cart = getCart();
+            
+            if (!user || !token || !cart || cart.length === 0) {
+                showError('Erro: Dados de usuário ou carrinho ausentes para registro.');
+                return;
+            }
+            
+            // Dados do usuário (simulados, devem vir do Firebase Auth)
+            // Em um projeto real, esses dados viriam de um formulário antes do checkout
+            const dadosPessoais = {
+                nome: user.displayName || 'Usuário Teste',
+                cpf: '11111111111', // CPF de teste
+                whatsapp: '5511999999999', // WhatsApp de teste
+                nascimento: '1990-01-01',
+                sexo: 'Masculino',
+                mais60: false
+            };
+            
+            const total = cart.reduce((sum, item) => sum + item.preco, 0);
+            const categorias = cart.map(item => item.name);
+            
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/registrar`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        uid: user.uid,
+                        total: total,
+                        categorias: categorias,
+                        dataCadastro: new Date().toISOString(),
+                        ...dadosPessoais
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showReceipt({
+                        uid: user.uid,
+                        nome: dadosPessoais.nome,
+                        email: user.email,
+                        categorias: categorias,
+                        subtotal: total,
+                        desconto: 0,
+                        total: total,
+                        data: new Date().toLocaleString('pt-BR')
+                    });
+                    
+                    localStorage.removeItem('cart');
+                    localStorage.removeItem('appliedCoupon');
+                    renderCart();
+                    
+                } else {
+                    showError(data.message || 'Erro ao registrar inscrição no Google Sheets.');
+                }
+                
+            } catch (error) {
+                console.error('Erro na requisição de registro:', error);
+                showError('Erro de comunicação com o servidor de registro.');
+            }
+        }
+
+        // Chama a inicialização no carregamento da página
+        window.addEventListener('load', initializeMercadoPago);
+        window.addEventListener('load', checkPaymentStatus);
+
+        async function handleCheckout() {
+            const btn = document.getElementById('checkoutBtn');
+            const cart = getCart();
+            
+            if (cart.length === 0) {
+                alert('Carrinho vazio!');
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.textContent = 'Processando...';
+            
+            // NOVO FLUXO:
+            
+            const user = JSON.parse(localStorage.getItem('user'));
+            const token = localStorage.getItem('token');
+            
+            if (!user || !token) {
+                showError('Usuário não autenticado. Faça login novamente.');
+                btn.disabled = false;
+                btn.textContent = 'Finalizar Inscrição';
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + item.preco, 0);
+            const categorias = cart.map(item => ({
+                nome: item.name,
+                valor: item.preco
+            }));
+            
+            // 1. Coletar dados adicionais do usuário (CPF, WhatsApp, Nome)
+            // Como não temos um formulário de dados pessoais, vamos usar dados mockados
+            // Em um projeto real, esses dados viriam de um formulário antes do checkout
+            const dadosPessoais = {
+                nome: user.displayName || 'Usuário Teste',
+                cpf: '11111111111', // CPF de teste
+                whatsapp: '5511999999999' // WhatsApp de teste
+            };
+            
+            // 2. Criar Preferência de Pagamento no Backend
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/pagamento/criar`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        uid: user.uid,
+                        categorias: categorias,
+                        total: total,
+                        ...dadosPessoais
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // 3. Injetar o botão de pagamento do Mercado Pago
+                    btn.style.display = 'none';
+                    document.getElementById('wallet_container').style.display = 'block';
+                    
+                    mp.bricks().create("wallet", "wallet_container", {
+                        initialization: {
+                            preferenceId: data.preferenceId,
+                        },
+                        customization: {
+                            texts: {
+                                valueProp: 'smart_option',
+                            },
+                        },
+                    });
+                    
+                } else {
+                    showError(data.message || 'Erro ao criar preferência de pagamento.');
+                    btn.disabled = false;
+                    btn.textContent = 'Finalizar Inscrição';
+                }
+                
+            } catch (error) {
+                console.error('Erro na requisição de pagamento:', error);
+                showError('Erro de comunicação com o servidor de pagamento.');
+                btn.disabled = false;
+                btn.textContent = 'Finalizar Inscrição';
+            }
+        }
+        
+        // Cupons disponíveis (pode ser carregado de um banco de dados)
+        const CUPONS_DISPONIVEIS = {
+            'DESCONTO10': { tipo: 'percentual', valor: 10, descricao: '10% de desconto' },
+            'DESCONTO20': { tipo: 'percentual', valor: 20, descricao: '20% de desconto' },
+            'BLACKFRIDAY': { tipo: 'percentual', valor: 30, descricao: '30% de desconto' },
+            'ECONOMIZE50': { tipo: 'fixo', valor: 50, descricao: 'R$ 50,00 de desconto' },
+            'PRIMEIRACOMPRA': { tipo: 'percentual', valor: 15, descricao: '15% para primeira inscrição' }
+        };
+        
+        let userData = null;
+        let cupomAplicado = null;
+        
+        async function checkAuth() {
+            const authToken = localStorage.getItem('authToken');
+            const userId = localStorage.getItem('userId');
+            
+            if (!authToken || !userId) {
+                alert('Você precisa fazer login primeiro.');
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            try {
+                const userDoc = await getDoc(doc(db, 'usuarios', userId));
+                
+                if (userDoc.exists()) {
+                    userData = userDoc.data();
+                    
+                    // Carrega cupom salvo se existir
+                    const savedCoupon = localStorage.getItem('appliedCoupon');
+                    if (savedCoupon) {
+                        cupomAplicado = JSON.parse(savedCoupon);
+                    }
+                    
+                    renderCart();
+                } else {
+                    alert('Dados do usuário não encontrados.');
+                    window.location.href = 'index.html';
+                }
+            } catch (error) {
+                console.error('Erro ao carregar dados:', error);
+                alert('Erro ao carregar seus dados.');
+                window.location.href = 'index.html';
+            }
+        }
+        
+        function getCart() {
+            const cartJson = localStorage.getItem('cart');
+            return cartJson ? JSON.parse(cartJson) : [];
+        }
+        
+        function saveCart(cart) {
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+        
+        function calcularDesconto(subtotal) {
+            if (!cupomAplicado) return 0;
+            
+            if (cupomAplicado.tipo === 'percentual') {
+                return (subtotal * cupomAplicado.valor) / 100;
+            } else {
+                return Math.min(cupomAplicado.valor, subtotal);
+            }
+        }
+        
+        function renderCart() {
+            const cart = getCart();
+            const container = document.getElementById('cartContent');
+            
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-cart">
+                        <h2>Seu carrinho está vazio</h2>
+                        <p>Adicione categorias para continuar</p>
+                        <button class="btn-back" onclick="goBack()" style="margin-top: 20px;">
+                            Escolher Categorias
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '<div class="cart-items">';
+            
+            cart.forEach(item => {
+                html += `
+                    <div class="cart-item">
+                        <div class="item-info">
+                            <h3>${item.nome}</h3>
+                            <div class="item-price">R$ ${item.preco.toFixed(2)}</div>
+                        </div>
+                        <button class="btn-remove" onclick="removeItem('${item.id}')">
+                            🗑️ Remover
+                        </button>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            
+            // Seção de cupom
+            if (cupomAplicado) {
+                html += `
+                    <div class="coupon-applied">
+                        <div class="coupon-applied-info">
+                            <span class="coupon-badge">${cupomAplicado.codigo}</span>
+                            <span>${cupomAplicado.descricao}</span>
+                        </div>
+                        <button class="btn-remove-coupon" onclick="removerCupom()">
+                            ✕ Remover
+                        </button>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="coupon-section">
+                        <h3>🎟️ Tem um cupom de desconto?</h3>
+                        <div class="coupon-input-group">
+                            <input 
+                                type="text" 
+                                id="couponInput" 
+                                class="coupon-input" 
+                                placeholder="Digite o código do cupom"
+                                maxlength="20"
+                            />
+                            <button class="btn-apply-coupon" onclick="aplicarCupom()">
+                                Aplicar
+                            </button>
+                        </div>
+                        <div class="coupon-message" id="couponMessage"></div>
+                    </div>
+                `;
+            }
+            
+            // Resumo com desconto
+            const subtotal = cart.reduce((sum, item) => sum + item.preco, 0);
+            const desconto = calcularDesconto(subtotal);
+            const total = subtotal - desconto;
+            
+            html += `
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>Quantidade de categorias:</span>
+                        <strong>${cart.length}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <strong>R$ ${subtotal.toFixed(2)}</strong>
+                    </div>
+            `;
+            
+            if (desconto > 0) {
+                html += `
+                    <div class="summary-row discount">
+                        <span>Desconto aplicado:</span>
+                        <strong>- R$ ${desconto.toFixed(2)}</strong>
+                    </div>
+                `;
+            }
+            
+            html += `
+                    <div class="summary-row total">
+                        <span>TOTAL:</span>
+                        <span>R$ ${total.toFixed(2)}</span>
+                    </div>
+                </div>
+                
+<button class="btn-checkout" onclick="handleCheckout()" id="checkoutBtn">
+	                    Finalizar Inscrição
+	                </button>
+	                
+	                <!-- Botão de Pagamento do Mercado Pago (será injetado aqui) -->
+	                <div id="wallet_container" style="margin-top: 20px;"></div>
+            `;
+            
+            container.innerHTML = html;
+        }
+        
+        function aplicarCupom() {
+            const input = document.getElementById('couponInput');
+            const codigo = input.value.trim().toUpperCase();
+            const messageDiv = document.getElementById('couponMessage');
+            
+            if (!codigo) {
+                messageDiv.className = 'coupon-message error';
+                messageDiv.textContent = 'Digite um código de cupom';
+                return;
+            }
+            
+            const cupom = CUPONS_DISPONIVEIS[codigo];
+            
+            if (!cupom) {
+                messageDiv.className = 'coupon-message error';
+                messageDiv.textContent = 'Cupom inválido ou expirado';
+                return;
+            }
+            
+            cupomAplicado = { codigo, ...cupom };
+            localStorage.setItem('appliedCoupon', JSON.stringify(cupomAplicado));
+            
+            messageDiv.className = 'coupon-message success';
+            messageDiv.textContent = `✓ Cupom aplicado com sucesso! ${cupom.descricao}`;
+            
+            setTimeout(() => {
+                renderCart();
+            }, 1000);
+        }
+        
+        function removerCupom() {
+            cupomAplicado = null;
+            localStorage.removeItem('appliedCoupon');
+            renderCart();
+        }
+        
+        function removeItem(itemId) {
+            let cart = getCart();
+            cart = cart.filter(item => item.id !== itemId);
+            saveCart(cart);
+            renderCart();
+        }
+        
+        async function handleCheckout() {
+            const cart = getCart();
+            
+            if (cart.length === 0) {
+                alert('Carrinho vazio!');
+                return;
+            }
+            
+            const btn = document.getElementById('checkoutBtn');
+            btn.disabled = true;
+            btn.textContent = 'Processando...';
+            
+            try {
+                const user = auth.currentUser;
+                if (!user) {
+                    throw new Error('Usuário não autenticado');
+                }
+                
+                const token = await user.getIdToken(true);
+                
+                const subtotal = cart.reduce((sum, item) => sum + item.preco, 0);
+                const desconto = calcularDesconto(subtotal);
+                const total = subtotal - desconto;
+                
+                const payload = {
+                    uid: userData.uid,
+                    nome: userData.nome,
+                    cpf: userData.cpf,
+                    whatsapp: userData.whatsapp,
+                    nascimento: userData.nascimento,
+                    sexo: userData.sexo,
+                    mais60: userData.mais60,
+                    categorias: cart.map(item => item.nome),
+                    subtotal: subtotal,
+                    desconto: desconto,
+                    cupom: cupomAplicado ? cupomAplicado.codigo : null,
+                    total: total,
+                    dataCadastro: new Date().toISOString()
+                };
+                
+                const response = await fetch(`${BACKEND_URL}/api/registrar`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || 'Erro ao processar inscrição');
+                }
+                
+                const result = await response.json();
+                
+                const inscricaoRef = await addDoc(collection(db, 'inscricoes'), {
+                    ...payload,
+                    sheetRow: result.row
+                });
+                
+                showReceipt({
+                    inscricaoId: inscricaoRef.id,
+                    ...payload,
+                    sheetRow: result.row
+                });
+                
+                saveCart([]);
+                localStorage.removeItem('appliedCoupon');
+                
+            } catch (error) {
+                console.error('Erro ao finalizar:', error);
+                showError(error.message || 'Erro ao processar inscrição. Tente novamente.');
+                
+                btn.disabled = false;
+                btn.textContent = 'Finalizar Inscrição';
+            }
+        }
+        
+        function showReceipt(data) {
+            const modal = document.getElementById('receiptModal');
+            const info = document.getElementById('receiptInfo');
+            
+            const dataFormatada = new Date(data.dataCadastro).toLocaleString('pt-BR');
+            
+            let html = `
+                <div class="receipt-row">
+                    <span>ID da Inscrição:</span>
+                    <strong>${data.inscricaoId}</strong>
+                </div>
+                <div class="receipt-row">
+                    <span>Nome:</span>
+                    <strong>${data.nome}</strong>
+                </div>
+                <div class="receipt-row">
+                    <span>CPF:</span>
+                    <strong>${formatCPF(data.cpf)}</strong>
+                </div>
+                <div class="receipt-row">
+                    <span>WhatsApp:</span>
+                    <strong>${formatWhatsApp(data.whatsapp)}</strong>
+                </div>
+                <div class="receipt-row">
+                    <span>Data:</span>
+                    <strong>${dataFormatada}</strong>
+                </div>
+            `;
+            
+            info.innerHTML = html;
+            
+            info.innerHTML += `
+                <div class="receipt-categories">
+                    <h3>Categorias Inscritas:</h3>
+                    <ul>
+                        ${data.categorias.map(cat => `<li>✓ ${cat}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+            
+            if (data.desconto > 0) {
+                info.innerHTML += `
+                    <div class="receipt-row">
+                        <span>Subtotal:</span>
+                        <strong>R$ ${data.subtotal.toFixed(2)}</strong>
+                    </div>
+                    <div class="receipt-row" style="color: #28a745;">
+                        <span>Desconto (${data.cupom}):</span>
+                        <strong>- R$ ${data.desconto.toFixed(2)}</strong>
+                    </div>
+                `;
+            }
+            
+            info.innerHTML += `
+                <div class="receipt-row total" style="border-top: 3px solid #667eea; padding-top: 15px;">
+                    <span>TOTAL PAGO:</span>
+                    <strong>R$ ${data.total.toFixed(2)}</strong>
+                </div>
+            `;
+            
+            modal.classList.add('show');
+        }
+        
+        function closeReceipt() {
+            document.getElementById('receiptModal').classList.remove('show');
+            setTimeout(() => {
+                window.location.href = 'categorias.html';
+            }, 300);
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+            
+            setTimeout(() => {
+                errorDiv.classList.remove('show');
+            }, 5000);
+        }
+        
+        function formatCPF(cpf) {
+            return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+        }
+        
+        function formatWhatsApp(whatsapp) {
+            if (whatsapp.length === 11) {
+                return whatsapp.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+            }
+            return whatsapp.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+        }
+        
+        function goBack() {
+            window.location.href = 'categorias.html';
+        }
+        
+        window.aplicarCupom = aplicarCupom;
+        window.removerCupom = removerCupom;
+        window.removeItem = removeItem;
+        window.handleCheckout = handleCheckout;
+        window.closeReceipt = closeReceipt;
+        window.goBack = goBack;
+        
+        window.addEventListener('load', checkAuth);
+    </script>
+</body>
+</html>

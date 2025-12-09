@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "function-server/index.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "*.html",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "function-server/package.json",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "function-server/index.js"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/$1"
+    }
+  ],
+  "env": {
+    "FIREBASE_PROJECT_ID": "@sm-competition-firebase-project-id",
+    "SERVICE_ACCOUNT_PATH": "@sm-competition-service-account-path",
+    "GOOGLE_SHEET_ID": "@sm-competition-google-sheet-id",
+    "MP_ACCESS_TOKEN": "@sm-competition-mp-access-token",
+    "MP_PUBLIC_KEY": "@sm-competition-mp-public-key",
+    "MP_WEBHOOK_URL": "https://sm-competition-v12.vercel.app/api/webhook/mercadopago"
+  }
+}

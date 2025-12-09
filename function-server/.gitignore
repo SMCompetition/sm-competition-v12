@@ -1,0 +1,93 @@
+# ═══════════════════════════════════════════════════════════════════
+# ARQUIVO: .gitignore
+# PROPÓSITO: Lista de arquivos/pastas que o Git deve ignorar
+# 
+# IMPORTANTE:
+# - Arquivos listados aqui NÃO serão commitados no repositório
+# - Use para credenciais, senhas, tokens e dados sensíveis
+# - NUNCA remova credentials/ ou .env deste arquivo
+# ═══════════════════════════════════════════════════════════════════
+
+# ───────────────────────────────────────────────────────────────────
+# CREDENCIAIS E CONFIGURAÇÕES SENSÍVEIS
+# CRÍTICO: Nunca comitar estes arquivos!
+# ───────────────────────────────────────────────────────────────────
+
+# Pasta com service account e outras credenciais
+credentials/
+*.json
+
+# Arquivo de variáveis de ambiente (contém IDs e caminhos)
+.env
+
+# Arquivos de configuração local
+.env.local
+.env.*.local
+
+# ───────────────────────────────────────────────────────────────────
+# NODE.JS
+# ───────────────────────────────────────────────────────────────────
+
+# Dependências instaladas pelo npm
+node_modules/
+
+# Logs do npm
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Diretório de cache do npm
+.npm
+
+# Arquivos de lock (opcional - alguns projetos commitam)
+# package-lock.json
+# yarn.lock
+
+# ───────────────────────────────────────────────────────────────────
+# SISTEMA OPERACIONAL
+# ───────────────────────────────────────────────────────────────────
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# ───────────────────────────────────────────────────────────────────
+# IDEs E EDITORES
+# ───────────────────────────────────────────────────────────────────
+
+# Visual Studio Code
+.vscode/
+*.code-workspace
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# ───────────────────────────────────────────────────────────────────
+# OUTROS
+# ───────────────────────────────────────────────────────────────────
+
+# Arquivos temporários
+*.tmp
+*.temp
+*.log
+*.swp
+*.swo
+
+# Backup files
+*.bak
+*.backup

@@ -1,0 +1,5 @@
+# Ignorar arquivos de configuração e módulos
+.env
+node_modules
+credentials/
+package-lock.json
